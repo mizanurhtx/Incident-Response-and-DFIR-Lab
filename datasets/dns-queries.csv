@@ -1,0 +1,9 @@
+timestamp_utc,host,user,query_name,query_type,response_ip,response_code,note
+2026-11-30T08:14:30Z,WKSTN-014,j.doe,mail-evil-example.com,A,203.0.113.45,NOERROR,synthetic; Scenario 01 phishing click
+2026-11-30T10:32:00Z,WKSTN-027,a.smith,evil-example.com,A,203.0.113.78,NOERROR,synthetic; Scenario 02 download
+2026-11-30T13:13:55Z,WKSTN-041,m.rahman-lab,evil-example.com,A,203.0.113.45,NOERROR,synthetic; Scenario 03 PowerShell C2
+2026-11-30T15:44:52Z,WKSTN-058,ops.user,evil-example.com,A,203.0.113.45,NOERROR,synthetic; Scenario 05 beaconing
+2026-11-30T15:02:35Z,FILESRV-02,SYSTEM,evil-example.com,A,203.0.113.78,NOERROR,synthetic simulated; Scenario 04
+2026-11-30T19:39:55Z,WKSTN-071,f.chen,evil-example.com,A,203.0.113.45,NOERROR,synthetic; Scenario 08 exfiltration
+2026-11-30T09:00:00Z,WKSTN-014,j.doe,outlook.office365.com,A,52.96.1.1,NOERROR,synthetic benign baseline - legitimate Microsoft 365
+2026-11-30T12:00:00Z,WKSTN-041,m.rahman-lab,update.microsoft.com,A,20.190.1.1,NOERROR,synthetic benign baseline - legitimate Microsoft Update

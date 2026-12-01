@@ -1,0 +1,44 @@
+timestamp_utc,host,user,event,scenario
+2026-11-30T08:02:11Z,WKSTN-014,j.doe,Phishing email delivered from mail-evil-example.com,01-phishing-credential-compromise
+2026-11-30T08:14:37Z,WKSTN-014,j.doe,Clicked phishing link; visited mail-evil-example.com/verify,01-phishing-credential-compromise
+2026-11-30T08:15:02Z,WKSTN-014,j.doe,Credentials entered on phishing page (synthetic),01-phishing-credential-compromise
+2026-11-30T09:05:44Z,cloud,j.doe,Attacker sign-in from 203.0.113.45,01-phishing-credential-compromise
+2026-11-30T09:20:19Z,cloud,j.doe,14 outbound phishing emails sent,01-phishing-credential-compromise
+2026-11-30T09:45:00Z,cloud,j.doe,Account disabled; sessions revoked; password reset forced,01-phishing-credential-compromise
+2026-11-30T10:32:05Z,WKSTN-027,a.smith,Downloaded Invoice-Update.exe from evil-example.com,02-malware-windows-endpoint
+2026-11-30T10:38:41Z,WKSTN-027,a.smith,Invoice-Update.exe created in Downloads,02-malware-windows-endpoint
+2026-11-30T10:39:12Z,WKSTN-027,a.smith,Invoice-Update.exe executed,02-malware-windows-endpoint
+2026-11-30T10:39:40Z,WKSTN-027,a.smith,Scheduled task MicrosoftUpdateCheck created,02-malware-windows-endpoint
+2026-11-30T10:40:03Z,WKSTN-027,a.smith,Outbound connection to 203.0.113.78:443; EDR alert,02-malware-windows-endpoint
+2026-11-30T10:42:15Z,WKSTN-027,a.smith,Host auto-isolated,02-malware-windows-endpoint
+2026-11-30T13:05:22Z,WKSTN-041,m.rahman-lab,Macro document Q4-Support-Notes.docm delivered,03-suspicious-powershell
+2026-11-30T13:12:48Z,WKSTN-041,m.rahman-lab,Document opened in Word,03-suspicious-powershell
+2026-11-30T13:13:31Z,WKSTN-041,m.rahman-lab,"Word spawns PowerShell (encoded command, Bypass)",03-suspicious-powershell
+2026-11-30T13:14:02Z,WKSTN-041,m.rahman-lab,PowerShell connects to 203.0.113.45:443,03-suspicious-powershell
+2026-11-30T13:15:00Z,WKSTN-041,m.rahman-lab,SIEM alert fires,03-suspicious-powershell
+2026-11-30T14:52:10Z,FILESRV-02,SYSTEM,SIMULATED bulk-rename activity begins,04-simulated-ransomware
+2026-11-30T15:00:00Z,FILESRV-02,SYSTEM,SIMULATED mass-modification alert (240 files / 4 min),04-simulated-ransomware
+2026-11-30T15:01:22Z,FILESRV-02,SYSTEM,SIMULATED ransom note README_RESTORE_FILES.txt created,04-simulated-ransomware
+2026-11-30T15:02:40Z,FILESRV-02,SYSTEM,SIMULATED outbound connection to 203.0.113.78:443,04-simulated-ransomware
+2026-11-30T15:07:00Z,FILESRV-02,SYSTEM,FILESRV-02 isolated (simulated response),04-simulated-ransomware
+2026-11-30T15:44:52Z,WKSTN-058,ops.user,DNS query evil-example.com -> 203.0.113.45,05-suspicious-outbound-network
+2026-11-30T15:45:10Z,WKSTN-058,ops.user,First beacon connection to 203.0.113.45:443,05-suspicious-outbound-network
+2026-11-30T16:20:00Z,WKSTN-058,ops.user,SIEM alert after 48 beacon connections,05-suspicious-outbound-network
+2026-11-30T17:00:00Z,WKSTN-058,ops.user,Host isolated,05-suspicious-outbound-network
+2026-11-30T18:02:33Z,WKSTN-063,k.lee,Interactive logon to WKSTN-063,06-privilege-escalation
+2026-11-30T18:10:05Z,WKSTN-063,k.lee,Special privileges assigned (4672),06-privilege-escalation
+2026-11-30T18:11:27Z,WKSTN-063,k.lee,Local admin account svc_backup2 created (4720),06-privilege-escalation
+2026-11-30T18:12:40Z,WKSTN-063,k.lee,Service BackupHelper installed (7045),06-privilege-escalation
+2026-11-30T18:30:00Z,WKSTN-063,k.lee,Host isolated; svc_backup2 disabled,06-privilege-escalation
+2026-11-30T18:40:12Z,cloud,s.patel,Legitimate sign-in from office IP 198.51.100.23,07-suspicious-cloud-signin
+2026-11-30T18:58:03Z,cloud,s.patel,Failed sign-in 1 of 12 from 203.0.113.78,07-suspicious-cloud-signin
+2026-11-30T19:04:41Z,cloud,s.patel,Failed sign-in 12 of 12 from 203.0.113.78,07-suspicious-cloud-signin
+2026-11-30T19:05:19Z,cloud,s.patel,Successful sign-in from 203.0.113.78 (impossible travel),07-suspicious-cloud-signin
+2026-11-30T19:08:02Z,cloud,s.patel,HR shared mailbox accessed,07-suspicious-cloud-signin
+2026-11-30T19:11:47Z,cloud,s.patel,File list downloaded (names only),07-suspicious-cloud-signin
+2026-11-30T19:30:00Z,cloud,s.patel,Account disabled; sessions revoked,07-suspicious-cloud-signin
+2026-11-30T19:32:11Z,WKSTN-071,f.chen,Bulk read of 120 files from Finance shares,08-data-exfiltration-indicators
+2026-11-30T19:35:48Z,WKSTN-071,f.chen,Staging archive Q4-Data.zip created (470 MB),08-data-exfiltration-indicators
+2026-11-30T19:40:02Z,WKSTN-071,f.chen,Upload to 203.0.113.45 begins,08-data-exfiltration-indicators
+2026-11-30T20:15:00Z,WKSTN-071,f.chen,Upload completes (480 MB); DLP alert fires,08-data-exfiltration-indicators
+2026-11-30T20:30:00Z,WKSTN-071,f.chen,Host isolated,08-data-exfiltration-indicators

@@ -1,0 +1,13 @@
+timestamp_utc,host,user,process,source_ip,destination_ip,destination_domain,destination_port,protocol,bytes_out,bytes_in,direction,note
+2026-11-30T08:14:37Z,WKSTN-014,j.doe,chrome.exe,10.0.5.11,203.0.113.45,mail-evil-example.com,443,TCP,2400,15200,outbound,synthetic; Scenario 01 phishing click
+2026-11-30T10:40:03Z,WKSTN-027,a.smith,Invoice-Update.exe,10.0.5.14,203.0.113.78,evil-example.com,443,TCP,1840,960,outbound,synthetic; Scenario 02 C2
+2026-11-30T13:14:02Z,WKSTN-041,m.rahman-lab,powershell.exe,10.0.5.31,203.0.113.45,evil-example.com,443,TCP,1420,1100,outbound,synthetic; Scenario 03 PowerShell C2
+2026-11-30T15:02:40Z,FILESRV-02,SYSTEM,System,10.0.3.8,203.0.113.78,evil-example.com,443,TCP,2100,1300,outbound,synthetic simulated; Scenario 04
+2026-11-30T15:45:10Z,WKSTN-058,ops.user,background-service.exe,10.0.5.38,203.0.113.45,evil-example.com,443,TCP,1240,860,outbound,synthetic beacon 1 of 48; Scenario 05
+2026-11-30T15:46:25Z,WKSTN-058,ops.user,background-service.exe,10.0.5.38,203.0.113.45,evil-example.com,443,TCP,1180,910,outbound,synthetic beacon 2 of 48; Scenario 05
+2026-11-30T15:47:40Z,WKSTN-058,ops.user,background-service.exe,10.0.5.38,203.0.113.45,evil-example.com,443,TCP,1210,880,outbound,synthetic beacon 3 of 48; Scenario 05
+2026-11-30T16:20:00Z,WKSTN-058,ops.user,background-service.exe,10.0.5.38,203.0.113.45,evil-example.com,443,TCP,1195,895,outbound,synthetic beacon 48 of 48; Scenario 05
+2026-11-30T19:40:02Z,WKSTN-071,f.chen,chrome.exe,10.0.5.44,203.0.113.45,evil-example.com,443,TCP,157286400,2048,outbound,synthetic exfiltration part 1 (~150 MB); Scenario 08
+2026-11-30T20:00:00Z,WKSTN-071,f.chen,chrome.exe,10.0.5.44,203.0.113.45,evil-example.com,443,TCP,157286400,2048,outbound,synthetic exfiltration part 2 (~150 MB); Scenario 08
+2026-11-30T20:15:00Z,WKSTN-071,f.chen,chrome.exe,10.0.5.44,203.0.113.45,evil-example.com,443,TCP,188743680,2048,outbound,synthetic exfiltration part 3 (~180 MB); total ~480 MB; Scenario 08
+2026-11-30T19:05:19Z,cloud,s.patel,browser,203.0.113.78,203.0.113.78,evil-example.com,443,TCP,3200,18400,outbound,"synthetic cloud sign-in, no endpoint connection; Scenario 07 - recorded for completeness"

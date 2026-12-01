@@ -1,0 +1,7 @@
+file_path,host,size_bytes,sha256_synthetic,created_utc,modified_utc,accessed_utc,owner,note
+C:\Users\a.smith\Downloads\Invoice-Update.exe,WKSTN-027,245760,a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90,2026-11-30T10:38:41Z,2026-11-30T10:38:41Z,2026-11-30T10:39:12Z,a.smith,"synthetic; Scenario 02 - hash is an invented hex string, not a hash of a real file"
+C:\Users\m.rahman-lab\Documents\Q4-Support-Notes.docm,WKSTN-041,98304,,2026-11-30T13:05:22Z,2026-11-30T13:05:22Z,2026-11-30T13:12:48Z,m.rahman-lab,synthetic; Scenario 03 macro document - no hash claimed
+\\FILESRV-02\Finance\Q3-Report.xlsx.locked-simulated,FILESRV-02,51200,,2026-11-30T14:52:10Z,2026-11-30T15:00:00Z,2026-11-30T15:00:00Z,SYSTEM,"SIMULATED ONLY; Scenario 04 - exercise marker extension, file was not really encrypted"
+\\FILESRV-02\Finance\README_RESTORE_FILES.txt,FILESRV-02,1024,,2026-11-30T15:01:22Z,2026-11-30T15:01:22Z,2026-11-30T15:01:22Z,SYSTEM,SIMULATED ONLY; Scenario 04 synthetic ransom-note record
+C:\Users\f.chen\Documents\Q4-Data.zip,WKSTN-071,492830720,9a8b7c6d5e4f3021324354657687989a8b7c6d5e4f3021324354657687980a1,2026-11-30T19:35:48Z,2026-11-30T19:35:48Z,2026-11-30T20:15:00Z,f.chen,synthetic staging archive 470 MB; Scenario 08 - hash is an invented hex string
+C:\Windows\Tasks\MicrosoftUpdateCheck.job,WKSTN-027,512,,2026-11-30T10:39:40Z,2026-11-30T10:39:40Z,2026-11-30T10:39:40Z,a.smith,synthetic scheduled-task record; Scenario 02 persistence
