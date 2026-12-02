@@ -261,6 +261,8 @@ Chain-of-custody rules applied in this lab: record the collector, date/time (UTC
 
 ### 12c. Evidence to Timeline (what `tools/timeline_builder.py` does)
 
+A step-by-step demonstration script (setup, Scenario 01 timeline, full 102-event campaign timeline, test suite, IOC cross-check): [docs/demonstrations/dfir-investigation-demo.md](docs/demonstrations/dfir-investigation-demo.md).
+
 ```mermaid
 flowchart TD
     A[Alert<br/>scenarios/*.md §3] --> B[Collect evidence<br/>evidence/*.jsonl + *.csv, datasets/dns-queries.csv]
