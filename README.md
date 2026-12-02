@@ -126,8 +126,12 @@ Incident-Response-and-DFIR-Lab/
 ├── lab-setup/
 │   ├── lab-setup.md                   # Free-tools-only setup, isolated VM, cleanup
 │   └── tools.md                       # Tool inventory: purpose, license, cost
-└── investigation-reports/
-    └── IR-2026-11-30-001-phishing-credential-compromise.md
+├── investigation-reports/
+│   └── IR-2026-11-30-001-phishing-credential-compromise.md
+└── docs/
+    └── images/
+        ├── timeline.png  # §12d merged-timeline chart, plotted from timeline_builder.py output
+        └── tests.png     # timeline_builder.py + pytest output (real run)
 ```
 
 > Note on `datasets/`: the evidence files live in `evidence/` and are the canonical datasets for this release. `datasets/` holds extended synthetic datasets that supplement them — in v1.0.0, `dns-queries.csv` (8 synthetic DNS records matching the network evidence). Future extended datasets will be added here (see Roadmap). No file is duplicated between the two folders.
@@ -272,6 +276,26 @@ The builder prints one line per event, sorted by time, with the source
 file cited — so the same moment seen in the endpoint log, the auth log,
 and the network log shows up three times, which is how corroboration
 looks in a real timeline.
+
+### 12d. Merged timeline, plotted (102 events)
+
+![Merged incident timeline — 102 events by host and source file](docs/images/timeline.png)
+
+*Plotted from the real output of `tools/timeline_builder.py` (run
+2026-12-01): 102 events merged from `evidence/timeline.csv` (43),
+`windows-events.jsonl` (20), `auth-events.jsonl` (13),
+`network-connections.csv` (12), `datasets/dns-queries.csv` (8) and
+`evidence/file-metadata.csv` (6), 2026-11-30 08:02–20:30 UTC. Each dot is
+one event; colour is the source file it came from. Note that `timeline.csv`
+alone holds 43 events — the 102 total is the merged timeline across all
+six evidence files, which is what the builder prints.*
+
+### 12e. Validation output (real run)
+
+![timeline_builder.py output and pytest 6 passed](docs/images/tests.png)
+
+*`python tools/timeline_builder.py | tail -5` (102 events) and
+`python -m pytest tests/ -q` (6 passed), run 2026-12-01.*
 
 ## 13. Testing Instructions
 
