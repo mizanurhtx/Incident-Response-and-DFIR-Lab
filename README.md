@@ -1,5 +1,7 @@
 # Incident Response and DFIR Lab
 
+[![CI](https://github.com/mizanurhtx/Incident-Response-and-DFIR-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/mizanurhtx/Incident-Response-and-DFIR-Lab/actions/workflows/ci.yml)
+
 ## 1. Title
 
 **Incident Response and DFIR Lab** — a hands-on, synthetic-evidence training lab for security operations centre (SOC) incident response and digital forensics and incident response (DFIR).
@@ -75,6 +77,7 @@ Design principles:
 | Documentation | Markdown, Mermaid | Scenarios, reports, diagrams |
 | Evidence format | JSON Lines (`.jsonl`), CSV | Parseable synthetic logs |
 | Analysis language | Python 3.12 (standard library only) | Validation and log parsing |
+| Timeline tool | Python 3.12 (standard library only) | `tools/timeline_builder.py` merges all evidence files into one sorted timeline |
 | Analysis shell | PowerShell 5.1 / 7 | Windows log and event analysis |
 | Endpoint telemetry | Windows Event Viewer, Sysmon | Event IDs 4624/4625/4672/4688/4697/4720/7045; Sysmon 1/3/11 |
 | Network analysis | Wireshark | Packet capture and display-filter analysis |
@@ -109,6 +112,12 @@ Incident-Response-and-DFIR-Lab/
 │   ├── network-connections.csv        # Synthetic network connections
 │   ├── file-metadata.csv              # Synthetic file metadata (paths, sizes, MAC times)
 │   └── timeline.csv                   # Master synthetic timeline (chronological, UTC)
+├── tools/
+│   ├── timeline_builder.py            # Merge all evidence files into one sorted timeline
+│   └── check_structure.py             # Verify the 17 sections in every scenario
+├── tests/
+│   └── test_timeline_builder.py       # pytest suite for the timeline builder
+├── requirements-dev.txt               # pytest (dev only)
 ├── datasets/
 │   ├── README.md                        # What lives in datasets/ and why
 │   └── dns-queries.csv                  # Synthetic DNS queries (8 rows) matching the network evidence
@@ -246,6 +255,24 @@ flowchart LR
 
 Chain-of-custody rules applied in this lab: record the collector, date/time (UTC), source system, evidence description, and hash for every item; work only on copies; log every transfer; and never analyse the original. The synthetic evidence files in `evidence/` are the "originals" for training purposes — hash them before you start, work on copies, and re-hash at the end.
 
+### 12c. Evidence to Timeline (what `tools/timeline_builder.py` does)
+
+```mermaid
+flowchart TD
+    A[Alert<br/>scenarios/*.md §3] --> B[Collect evidence<br/>evidence/*.jsonl + *.csv, datasets/dns-queries.csv]
+    B --> C[Build timeline<br/>tools/timeline_builder.py — merge, normalise to UTC, sort]
+    C --> D[Correlate<br/>Same IOCs across sources, same moment in several files]
+    D --> E[Map to ATT&CK<br/>Scenario §11 — only techniques the evidence supports]
+    E --> F[Root cause + severity<br/>Scenario §12-13]
+    F --> G[Contain & recover<br/>Scenario §14-15]
+    G --> H[Write the report<br/>investigation-reports/]
+```
+
+The builder prints one line per event, sorted by time, with the source
+file cited — so the same moment seen in the endpoint log, the auth log,
+and the network log shows up three times, which is how corroboration
+looks in a real timeline.
+
 ## 13. Testing Instructions
 
 See `TESTING.md` for the full statement, including the honest distinction between what was tested and what is documentation only.
@@ -261,6 +288,33 @@ python3 -c "import csv; rows=list(csv.DictReader(open('evidence/timeline.csv')))
 ```
 
 Expected result: every check prints OK. If any check fails, the evidence file is corrupt or has been edited — re-copy it from the repository and report the failure.
+
+**Timeline builder.** `tools/timeline_builder.py` merges every evidence
+file into one chronological timeline (102 events for this lab). Filter to
+one scenario, or get a Markdown table with `--markdown`:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python tools/timeline_builder.py --scenario 01
+.venv/bin/python tools/timeline_builder.py --scenario 01 --markdown
+.venv/bin/python -m pytest tests/ -q
+# 6 passed
+```
+
+Last run (2026-12-01): full timeline `102 events`, Scenario 01 `13 events`,
+pytest `6 passed`.
+
+**Continuous Integration.** Every push and pull request runs
+`.github/workflows/ci.yml`: `tools/check_structure.py` verifies all 8
+scenarios still have the 17 required sections, in order, and the workflow
+then parses every evidence file (both JSONL files, all three CSVs, plus
+`datasets/dns-queries.csv`) to catch corrupt or mistyped data. Run the
+structure check locally with:
+
+```bash
+python tools/check_structure.py
+```
 
 To test IOC consistency, search for each IOC across `scenarios/`, `evidence/`, and `timelines/` and confirm the same values appear in each place they are supposed to (see `TESTING.md`).
 
@@ -283,7 +337,10 @@ To test IOC consistency, search for each IOC across `scenarios/`, `evidence/`, a
 3. **No real EDR / SIEM data.** There are no raw Sysmon XML exports, no PCAP files, and no disk or memory images — only the CSV/JSONL summaries that such tools would produce. The tool exercises in `lab-setup/` describe how to generate real artefacts yourself.
 4. **Single-worked-report coverage.** Only Scenario 01 has a full example final report. The other seven scenarios end with a "final incident report summary" section; writing their full reports is left as an exercise (see Roadmap).
 5. **MITRE ATT&CK scope.** Mappings use only technique IDs the author is confident about. Sub-techniques and procedure-level detail beyond the synthetic evidence are not asserted.
-6. **No automated test suite.** Validation is a set of one-off `python3` commands (see `TESTING.md`). There is no CI pipeline.
+6. **Limited automated validation.** A structure check
+   (`tools/check_structure.py`) and evidence parse checks run in CI, but
+   there is no test suite for the lab exercises themselves — scenario
+   answers are not auto-graded.
 7. **Time scope.** All synthetic events are dated 2026-11-30 (UTC). The lab does not cover multi-day or multi-month intrusions, and clock-skew handling is described as a method, not demonstrated with skewed data.
 8. **Fictional organisation.** The scenarios use a fictional small company ("Northgate Logistics", ~120 staff). Industry-specific context (healthcare, finance, OT) is out of scope.
 
@@ -321,3 +378,49 @@ MIT License — Copyright (c) 2026 Mizanur Rahman. See `LICENSE` for the full te
 ---
 
 *Verification date: 2026-12-01. All evidence in this lab is synthetic. No live incident was investigated and no real malware was used.*
+
+## Run it — timeline builder
+
+`tools/timeline_builder.py` reads every evidence file
+(`evidence/timeline.csv`, `windows-events.jsonl`, `auth-events.jsonl`,
+`network-connections.csv`, `file-metadata.csv`, `datasets/dns-queries.csv`),
+normalises each row to a timestamp, host, user, event, and scenario, and
+prints them sorted by time. Standard library only — nothing to install
+except pytest for the tests.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python tools/timeline_builder.py --scenario 01
+```
+
+Real output from this lab (2026-12-01) — Scenario 01, 13 events:
+
+```text
+2026-11-30T08:02:11Z | WKSTN-014 | j.doe | [timeline.csv] Phishing email delivered from mail-evil-example.com
+2026-11-30T08:14:00Z | cloud | j.doe | [auth-events.jsonl] SignIn [198.51.100.23] — success
+2026-11-30T08:14:30Z | WKSTN-014 | j.doe | [dns-queries.csv] DNS mail-evil-example.com (A) -> 203.0.113.45 [NOERROR]
+2026-11-30T08:14:37Z | WKSTN-014 | j.doe | [timeline.csv] Clicked phishing link; visited mail-evil-example.com/verify
+2026-11-30T08:14:37Z | WKSTN-014 | j.doe | [windows-events.jsonl] ProcessCreate (Event ID 4688): C:\Program Files\Google\Chrome\Application\chrome.exe
+2026-11-30T08:14:37Z | WKSTN-014 | j.doe | [network-connections.csv] chrome.exe to mail-evil-example.com (203.0.113.45:443), 2400 bytes out
+2026-11-30T08:15:02Z | WKSTN-014 | j.doe | [timeline.csv] Credentials entered on phishing page (synthetic)
+2026-11-30T09:05:44Z | cloud | j.doe | [timeline.csv] Attacker sign-in from 203.0.113.45
+2026-11-30T09:05:44Z | WKSTN-014 | j.doe | [windows-events.jsonl] LogonSuccess (Event ID 4624) [203.0.113.45]
+2026-11-30T09:05:44Z | cloud | j.doe | [auth-events.jsonl] SignIn [203.0.113.45] — success
+2026-11-30T09:20:19Z | cloud | j.doe | [timeline.csv] 14 outbound phishing emails sent
+2026-11-30T09:20:19Z | cloud | j.doe | [auth-events.jsonl] MailboxSend [203.0.113.45] — success
+2026-11-30T09:45:00Z | cloud | j.doe | [timeline.csv] Account disabled; sessions revoked; password reset forced
+```
+
+The same moment appears once per source file — the 08:14:37 click is in
+the master timeline, the Windows event log, and the network log. That is
+the point: one event, three independent records.
+
+Other forms:
+
+```bash
+.venv/bin/python tools/timeline_builder.py              # all 8 scenarios, 102 events
+.venv/bin/python tools/timeline_builder.py --scenario 07 --markdown   # Markdown table
+.venv/bin/python -m pytest tests/ -q
+# 6 passed
+```

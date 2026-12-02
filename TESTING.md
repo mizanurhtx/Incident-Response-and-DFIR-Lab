@@ -51,6 +51,28 @@ python3 -c "import json,csv; print('consistency check: see build report')"
 | IOC consistency (203.0.113.45 / 203.0.113.78 / evil-example.com / mail-evil-example.com) | Cross-file match vs. scenarios | PASS |
 | Timestamp range (2026-11-30, UTC) | Range check | PASS |
 
+### Timeline builder — `tools/timeline_builder.py` (2026-12-01)
+
+The one-off commands above now have a repeatable form: the timeline
+builder merges all six evidence files into one sorted timeline
+(`timeline.csv`, both JSONL files, both evidence CSVs, `datasets/dns-queries.csv`)
+and is covered by a pytest suite (`tests/test_timeline_builder.py`).
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python tools/timeline_builder.py            # 102 events
+.venv/bin/python tools/timeline_builder.py --scenario 01   # 13 events
+.venv/bin/python -m pytest tests/ -q
+# 6 passed
+```
+
+Results on this lab (2026-12-01, exit code 0): full timeline 102 events
+(43 timeline + 20 Windows + 13 auth + 12 network + 6 file + 8 DNS),
+first event 2026-11-30T08:02:11Z, last 2026-11-30T20:30:00Z; Scenario 01
+filter returns 13 events, all with the `01-phishing-credential-compromise`
+slug. A `--scenario` value with no matching events exits 1.
+
 Exact row counts are reported in the build/verification report and can be re-checked by running the commands above; counts are not hard-coded here so this file cannot drift from the data.
 
 ## Lab Execution — Documentation Only (Not Run)
@@ -71,6 +93,6 @@ The following are **documented procedures only**. They were not executed against
 
 ## Known Gaps
 
-- No automated test suite (pytest or similar) is included; validation is the set of one-off `python3` commands above. Adding a `tests/` suite with a repeatable runner is listed in the README roadmap.
+- The timeline builder tool has a pytest suite (`tests/test_timeline_builder.py`, 6 passed 2026-12-01) and a structure check (`tools/check_structure.py`) runs in CI, but the lab exercises themselves have no automated suite — scenario answers are not auto-graded.
 - Evidence files are small, hand-built synthetic samples, not full-size exports from a real SIEM or EDR. They demonstrate format and correlation, not scale.
 - The Mermaid diagrams in `README.md` are validated by reading, not by a Mermaid renderer run in CI.

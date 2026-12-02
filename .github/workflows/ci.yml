@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check scenario structure
+        run: python tools/check_structure.py
+      - name: Check evidence files parse
+        run: |
+          python -c "import json; [json.loads(l) for l in open('evidence/windows-events.jsonl') if l.strip()]; print('windows-events.jsonl: OK')"
+          python -c "import json; [json.loads(l) for l in open('evidence/auth-events.jsonl') if l.strip()]; print('auth-events.jsonl: OK')"
+          python -c "import csv; rows=list(csv.DictReader(open('evidence/network-connections.csv'))); print(f'network-connections.csv: OK ({len(rows)} rows)')"
+          python -c "import csv; rows=list(csv.DictReader(open('evidence/file-metadata.csv'))); print(f'file-metadata.csv: OK ({len(rows)} rows)')"
+          python -c "import csv; rows=list(csv.DictReader(open('evidence/timeline.csv'))); print(f'timeline.csv: OK ({len(rows)} rows)')"
+          python -c "import csv; rows=list(csv.DictReader(open('datasets/dns-queries.csv'))); print(f'datasets/dns-queries.csv: OK ({len(rows)} rows)')"
