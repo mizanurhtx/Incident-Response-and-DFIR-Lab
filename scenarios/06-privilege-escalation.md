@@ -7,7 +7,7 @@
 
 ## 1. Background
 
-At 18:10 UTC on 2026-11-30, the SIEM flagged a standard user account, k.lee (fictional, Warehouse), being granted administrator-equivalent privileges on host WKSTN-063, followed by the creation of a new local administrator account. No change ticket authorised either action. The sequence — a low-privilege user gaining high privileges, then creating a persistent admin account — is a privilege-escalation pattern. This scenario practises Windows privilege-event analysis (4672, 4720, 4697/7045) and the distinction between legitimate admin work and escalation.
+At 18:10 UTC on 2026-11-30, the SIEM flagged a standard user account, k.lee (fictional, Warehouse), being granted administrator-equivalent privileges on host WKSTN-063, followed by the creation of a new local administrator account. No change ticket authorised either action. The sequence — a low-privilege user gaining high privileges, then creating a persistent admin account — is a privilege-escalation pattern. This scenario practises Windows privilege-event analysis (4672, 4720, 7045) and the distinction between legitimate admin work and escalation.
 
 ## 2. Business Context
 
@@ -19,7 +19,7 @@ Northgate Logistics (~120 staff, fictional). k.lee is a warehouse operative with
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence is in `evidence/windows-events.jsonl` (4672, 4720, 4697/7045 events for WKSTN-063) and `evidence/timeline.csv` (18:00–18:45 UTC rows). The `auth-events.jsonl` file contains the corresponding logon records for k.lee. All account names, service names, and timestamps are synthetic.
+Synthetic evidence is in `evidence/windows-events.jsonl` (4672, 4720, 7045 events for WKSTN-063) and `evidence/timeline.csv` (18:02–18:30 UTC rows). The `auth-events.jsonl` file contains the corresponding logon records for k.lee. All account names, service names, and timestamps are synthetic.
 
 ## 5. Relevant Logs
 
@@ -28,7 +28,7 @@ Synthetic evidence is in `evidence/windows-events.jsonl` (4672, 4720, 4697/7045 
 2026-11-30T18:08:14Z  Windows 4688: suspicious process (synthetic) spawns from a warehouse application context
 2026-11-30T18:10:05Z  Windows 4672: special privileges assigned to k.lee (SeDebugPrivilege, SeTakeOwnershipPrivilege — synthetic)
 2026-11-30T18:11:27Z  Windows 4720: user account 'svc_backup2' created by k.lee, added to Administrators
-2026-11-30T18:12:40Z  Windows 7045 / 4697: service 'BackupHelper' installed (synthetic)
+2026-11-30T18:12:40Z  Windows 7045: service 'BackupHelper' installed (synthetic)
 2026-11-30T18:15:00Z  SIEM: correlated alert — privilege escalation pattern on WKSTN-063
 ```
 All timestamps UTC. Full structured events are in `evidence/windows-events.jsonl`.

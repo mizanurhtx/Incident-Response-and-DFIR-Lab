@@ -79,7 +79,7 @@ Design principles:
 | Analysis language | Python 3.12 (standard library only) | Validation and log parsing |
 | Timeline tool | Python 3.12 (standard library only) | `tools/timeline_builder.py` merges all evidence files into one sorted timeline |
 | Analysis shell | PowerShell 5.1 / 7 | Windows log and event analysis |
-| Endpoint telemetry | Windows Event Viewer, Sysmon | Event IDs 4624/4625/4672/4688/4697/4720/7045; Sysmon 1/3/11 |
+| Endpoint telemetry | Windows Event Viewer, Sysmon | Event IDs 4624/4625/4672/4688/4698/4720/7045; Sysmon 1/3/11 |
 | Network analysis | Wireshark | Packet capture and display-filter analysis |
 | Disk forensics | Autopsy (open source) | File-system and timeline analysis |
 | Memory forensics | Volatility 3 (open source) | Memory-image analysis concepts |
@@ -332,22 +332,23 @@ To test IOC consistency, search for each IOC across `scenarios/`, `evidence/`, a
 
 ## 15. Known Limitations
 
-1. **Synthetic evidence, small scale.** The evidence files are hand-built samples (tens of events, not thousands). They demonstrate format, fields, and correlation — not the volume, noise, or messiness of a real SIEM export.
+1. **Synthetic evidence, small scale.** The evidence files are hand-built samples (tens of events, not thousands). They demonstrate format, fields, and correlation — not the volume, noise, or messiness of a real SIEM export. The "Relevant Logs" blocks in each scenario describe the full log set an analyst would expect for that incident class; the evidence files contain a representative subset of those events, not every row the scenario text mentions.
 2. **Lab not run against a live incident.** No scenario was executed end-to-end in a VM as part of this release, and no results from a live run are claimed. The lab-setup steps are written to be followed by the reader.
 3. **No real EDR / SIEM data.** There are no raw Sysmon XML exports, no PCAP files, and no disk or memory images — only the CSV/JSONL summaries that such tools would produce. The tool exercises in `lab-setup/` describe how to generate real artefacts yourself.
 4. **Single-worked-report coverage.** Only Scenario 01 has a full example final report. The other seven scenarios end with a "final incident report summary" section; writing their full reports is left as an exercise (see Roadmap).
 5. **MITRE ATT&CK scope.** Mappings use only technique IDs the author is confident about. Sub-techniques and procedure-level detail beyond the synthetic evidence are not asserted.
 6. **Limited automated validation.** A structure check
-   (`tools/check_structure.py`) and evidence parse checks run in CI, but
-   there is no test suite for the lab exercises themselves — scenario
-   answers are not auto-graded.
+   (`tools/check_structure.py`), evidence parse checks, and the
+   timeline-builder pytest suite (`tests/test_timeline_builder.py`)
+   run in CI, but there is no test suite for the lab exercises
+   themselves — scenario answers are not auto-graded.
 7. **Time scope.** All synthetic events are dated 2026-11-30 (UTC). The lab does not cover multi-day or multi-month intrusions, and clock-skew handling is described as a method, not demonstrated with skewed data.
 8. **Fictional organisation.** The scenarios use a fictional small company ("Northgate Logistics", ~120 staff). Industry-specific context (healthcare, finance, OT) is out of scope.
 
 ## 16. Future Roadmap
 
 - [ ] **v1.1** — Full example final reports for Scenarios 02–08, following the Scenario 01 template.
-- [ ] **v1.1** — Automated validation script (`validate.py`) plus a repeatable test runner, replacing the one-off commands in `TESTING.md`.
+- [x] **v1.0** — Automated validation tooling: `tools/timeline_builder.py` plus `tests/test_timeline_builder.py` (pytest) and `tools/check_structure.py`, all run in CI.
 - [ ] **v1.2** — Extended synthetic datasets in `datasets/` (larger Windows event sample, a second day of auth logs, a DNS-query sample) with the same IOC set.
 - [ ] **v1.2** — A worked Volatility 3 / Autopsy walkthrough using a lab-generated practice image (built by the reader following `lab-setup/`), with expected-output notes.
 - [ ] **v1.3** — Detection-content exercises: Sigma-style rule sketches and KQL/Splunk-style query examples mapped to the scenario IOCs, clearly labelled as training content, not production detections.

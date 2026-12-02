@@ -37,7 +37,7 @@ This guide sets up an isolated lab for the Incident Response and DFIR Lab exerci
 
 ### 5.1 Windows Event Viewer (built in)
 
-No installation needed. Open Event Viewer (`eventvwr.msc`) → Windows Logs → Security / System. Practise filtering for the event IDs used in this lab: 4624, 4625, 4672, 4688, 4697, 4720, 7045. Enable command-line auditing for process creation (used by Scenario 03): Group Policy → Computer Configuration → Administrative Templates → System → Audit Process Creation → 'Include command line in process creation events' → Enabled. See Microsoft Learn (SOURCES.md, entry 6).
+No installation needed. Open Event Viewer (`eventvwr.msc`) → Windows Logs → Security / System. Practise filtering for the event IDs used in this lab: 4624, 4625, 4672, 4688, 4698, 4720, 7045. Enable command-line auditing for process creation (used by Scenario 03): Group Policy → Computer Configuration → Administrative Templates → System → Audit Process Creation → 'Include command line in process creation events' → Enabled. See Microsoft Learn (SOURCES.md, entry 6).
 
 ### 5.2 Sysmon (free, Microsoft Sysinternals)
 

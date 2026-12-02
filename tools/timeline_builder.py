@@ -81,7 +81,8 @@ def read_jsonl(path, source, slug_by_number):
             if stamp is None:
                 continue
             detail = event.get("process") or event.get("file") \
-                or event.get("service_name") or event.get("resource") or ""
+                or event.get("service_name") or event.get("task_name") \
+                or event.get("resource") or ""
             text = event.get("event", "")
             if event.get("event_id") is not None:
                 text = f"{text} (Event ID {event['event_id']})"

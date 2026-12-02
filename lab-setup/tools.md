@@ -4,7 +4,7 @@
 
 | Tool | Purpose in this lab | License / Cost | Source |
 |---|---|---|---|
-| Windows Event Viewer | Read Windows Security and System logs; filter event IDs 4624, 4625, 4672, 4688, 4697, 4720, 7045 | Built into Windows; no extra cost | Built in (`eventvwr.msc`) |
+| Windows Event Viewer | Read Windows Security and System logs; filter event IDs 4624, 4625, 4672, 4688, 4698, 4720, 7045 | Built into Windows; no extra cost | Built in (`eventvwr.msc`) |
 | Sysmon (Microsoft Sysinternals) | Detailed endpoint telemetry: process creation (1), network connections (3), file creation (11) | Freeware (Microsoft Sysinternals); free | https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon |
 | SwiftOnSecurity Sysmon configuration | Recommended starting-point Sysmon config (review before installing) | MIT License; free | https://github.com/SwiftOnSecurity/sysmon-config |
 | PowerShell 5.1 / 7 | Log querying (`Get-WinEvent`), evidence parsing, automation | Built into Windows (5.1); PowerShell 7 is MIT-licensed, free | https://learn.microsoft.com/en-us/powershell/ |

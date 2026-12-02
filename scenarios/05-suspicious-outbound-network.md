@@ -15,22 +15,22 @@ Northgate Logistics (~120 staff, fictional). WKSTN-058 is an Operations workstat
 
 ## 3. Initial Security Alert
 
-**SIEM / firewall alert — 16:20 UTC:** 'Suspicious outbound — WKSTN-058 → 203.0.113.45:443, 48 connections in 60 minutes, regular ~75-second interval, first seen 15:45 UTC. Destination never seen before for this host or (in the synthetic sample) the organisation. DNS: `evil-example.com` resolved immediately before the first connection.' Severity: Medium at alert time, raised to High after the beaconing regularity was confirmed. No EDR malware alert was raised for WKSTN-058.
+**SIEM / firewall alert — 16:20 UTC:** 'Suspicious outbound — WKSTN-058 → 203.0.113.45:443, 48 connections in 35 minutes, regular ~45-second interval, first seen 15:45 UTC. Destination never seen before for this host or (in the synthetic sample) the organisation. DNS: `evil-example.com` resolved immediately before the first connection.' Severity: Medium at alert time, raised to High after the beaconing regularity was confirmed. No EDR malware alert was raised for WKSTN-058.
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence is in `evidence/network-connections.csv` (the WKSTN-058 → 203.0.113.45 connection records, with timestamps, ports, and byte counts), `evidence/windows-events.jsonl` (Sysmon 3 network events for WKSTN-058), and `evidence/timeline.csv` (15:45–17:00 UTC rows). A small DNS-query summary is included in the Relevant Logs section below. All byte counts and intervals are synthetic and chosen to show a regular beaconing pattern.
+Synthetic evidence is in `evidence/network-connections.csv` (the WKSTN-058 → 203.0.113.45 connection records, with timestamps, ports, and byte counts), `evidence/windows-events.jsonl` (Sysmon 3 network events for WKSTN-058), and `evidence/timeline.csv` (15:44–17:00 UTC rows). A small DNS-query summary is included in the Relevant Logs section below. All byte counts and intervals are synthetic and chosen to show a regular beaconing pattern.
 
 ## 5. Relevant Logs
 
 ```
 2026-11-30T15:44:52Z  DNS (synthetic): WKSTN-058 queries evil-example.com -> 203.0.113.45
 2026-11-30T15:45:10Z  Firewall: WKSTN-058 -> 203.0.113.45:443, 1,240 bytes out / 860 bytes in
-2026-11-30T15:46:25Z  Firewall: WKSTN-058 -> 203.0.113.45:443, 1,180 bytes out / 910 bytes in
-2026-11-30T15:47:40Z  Firewall: WKSTN-058 -> 203.0.113.45:443, 1,210 bytes out / 880 bytes in
-... regular ~75-second interval continues (48 connections by 16:20 UTC, synthetic)
+2026-11-30T15:45:55Z  Firewall: WKSTN-058 -> 203.0.113.45:443, 1,180 bytes out / 910 bytes in
+2026-11-30T15:46:40Z  Firewall: WKSTN-058 -> 203.0.113.45:443, 1,210 bytes out / 880 bytes in
+... regular ~45-second interval continues (48 connections by 16:20 UTC, synthetic)
 2026-11-30T16:20:00Z  SIEM alert fires (new destination + beaconing regularity)
-2026-11-30T16:35:00Z  EDR: process owning the connections identified as a background process (synthetic, name withheld pending verification)
+2026-11-30T16:35:00Z  EDR: process owning the connections recorded as `background-service.exe` in the synthetic evidence (placeholder name — treat as unverified until host investigation)
 ```
 All timestamps UTC. Full connection records are in `evidence/network-connections.csv`.
 
@@ -40,9 +40,9 @@ All timestamps UTC. Full connection records are in `evidence/network-connections
 |---|---|---|---|
 | 203.0.113.45 | IP | `203.0.113.45` | TEST-NET-3; synthetic beacon destination |
 | evil-example.com | Domain | `evil-example.com` | Fictional domain resolved before beaconing |
-| 443/TCP, ~75-second interval, small fixed-size payloads | Behaviour | Beaconing pattern | The pattern is the indicator |
+| 443/TCP, ~45-second interval, small fixed-size payloads | Behaviour | Beaconing pattern | The pattern is the indicator |
 
-No file hash is claimed: no binary was identified in the synthetic network evidence. The process owning the connections is recorded as unidentified pending host investigation — do not invent a process name or hash.
+No file hash is claimed: no binary was identified in the synthetic network evidence. The evidence names the process `background-service.exe` as a synthetic placeholder only — do not treat it as a verified process name, and do not invent a hash.
 
 ## 7. Investigation Objectives
 
@@ -58,7 +58,7 @@ No file hash is claimed: no binary was identified in the synthetic network evide
 |---|---|
 | 15:44 | DNS query for `evil-example.com` → 203.0.113.45 |
 | 15:45 | First outbound connection (beaconing begins) |
-| 15:45–16:20 | 48 connections at ~75-second intervals |
+| 15:45–16:20 | 48 connections at ~45-second intervals |
 | 16:20 | SIEM alert fires |
 | 16:35 | Owning process identified on host (synthetic) |
 | 17:00 | Host isolated for investigation (synthetic) |
@@ -67,7 +67,7 @@ See `timelines/timeline-analysis.md` and `evidence/timeline.csv`.
 
 ## 9. Analyst Observations
 
-- Regularity is the signal: ~75-second intervals with similar byte counts are characteristic of beaconing, while legitimate polling (email, chat, SaaS sync) usually has variable intervals, larger payloads, and known destinations.
+- Regularity is the signal: ~45-second intervals with similar byte counts are characteristic of beaconing, while legitimate polling (email, chat, SaaS sync) usually has variable intervals, larger payloads, and known destinations.
 - The destination was 'first seen' for this host and the organisation — new-destination detection is what caught this, not a signature.
 - Port 443 alone means nothing: the traffic is TLS-shaped but the destination reputation and pattern are the discriminators.
 - The absence of an EDR malware alert does not clear the host. Network evidence can be the first and only signal for fileless or living-off-the-land activity.
@@ -123,4 +123,4 @@ T1048 (exfiltration) is **not** claimed: the synthetic evidence shows small chec
 
 ## 17. Final Incident Report Summary
 
-On 2026-11-30, workstation WKSTN-058 (fictional) began beaconing to 203.0.113.45:443 at ~75-second intervals from 15:45 UTC, after a DNS query for `evil-example.com`. The SIEM alerted at 16:20 UTC after 48 connections. No EDR malware alert fired. The pattern (regularity, new destination, small payloads) indicates command-and-control check-in (MITRE T1071.001, T1071.004). The host was isolated at 17:00 UTC and the IOCs blocked. No data exfiltration was observed in the synthetic evidence (small check-in volumes only; no payload content available). Open question: the owning process and the initial-access vector were not fully established in the synthetic evidence and are recorded as gaps, not assumptions.
+On 2026-11-30, workstation WKSTN-058 (fictional) began beaconing to 203.0.113.45:443 at ~45-second intervals from 15:45 UTC, after a DNS query for `evil-example.com`. The SIEM alerted at 16:20 UTC after 48 connections. No EDR malware alert fired. The pattern (regularity, new destination, small payloads) indicates command-and-control check-in (MITRE T1071.001, T1071.004). The host was isolated at 17:00 UTC and the IOCs blocked. No data exfiltration was observed in the synthetic evidence (small check-in volumes only; no payload content available). Open question: the owning process and the initial-access vector were not fully established in the synthetic evidence and are recorded as gaps, not assumptions.

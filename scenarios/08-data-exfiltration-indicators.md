@@ -19,7 +19,7 @@ Northgate Logistics (~120 staff, fictional). WKSTN-071 belongs to a Finance anal
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence is in `evidence/network-connections.csv` (WKSTN-071 → 203.0.113.45 transfer records with byte counts), `evidence/file-metadata.csv` (the `Q4-Data.zip` staging record, including its synthetic hash and size), `evidence/windows-events.jsonl` (file-access and archive-creation events for WKSTN-071), and `evidence/timeline.csv` (19:30–20:45 UTC rows). The archive's contents are described by filename pattern only (Finance share files); no file contents are included in the lab.
+Synthetic evidence is in `evidence/network-connections.csv` (WKSTN-071 → 203.0.113.45 transfer records with byte counts), `evidence/file-metadata.csv` (the `Q4-Data.zip` staging record, including its synthetic hash and size), `evidence/windows-events.jsonl` (archive-creation and network events for WKSTN-071), and `evidence/timeline.csv` (19:32–20:30 UTC rows). The archive's contents are described by filename pattern only (Finance share files); no file contents are included in the lab.
 
 ## 5. Relevant Logs
 

@@ -21,7 +21,7 @@ Northgate Logistics (~120 staff, fictional). FILESRV-02 hosts shared department 
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence is in `evidence/file-metadata.csv` (records for files renamed with the `.locked-simulated` extension, plus the ransom-note record), `evidence/windows-events.jsonl` (file-modification and 4688 events on FILESRV-02), `evidence/network-connections.csv` (FILESRV-02 → 203.0.113.78:443), and `evidence/timeline.csv` (14:50–16:00 UTC rows). **All 'encrypted' files are synthetic records only.** The lab contains no encrypted data, no ransomware binary, and no decryption tool. The ransom note is a synthetic text record.
+Synthetic evidence is in `evidence/file-metadata.csv` (records for files renamed with the `.locked-simulated` extension, plus the ransom-note record), `evidence/windows-events.jsonl` (file-modification and 4688 events on FILESRV-02), `evidence/network-connections.csv` (FILESRV-02 → 203.0.113.78:443), and `evidence/timeline.csv` (14:52–15:07 UTC rows). **All 'encrypted' files are synthetic records only.** The lab contains no encrypted data, no ransomware binary, and no decryption tool. The ransom note is a synthetic text record.
 
 ## 5. Relevant Logs
 

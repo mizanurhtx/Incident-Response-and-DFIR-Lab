@@ -33,7 +33,7 @@ Full master timeline: `evidence/timeline.csv`. Method: `timelines/timeline-analy
 
 ## 3. Findings
 
-1. **Credential capture confirmed.** Proxy logs show the click and form submission to `mail-evil-example.com/verify`; the identity-provider log shows a successful sign-in from 203.0.113.45 forty minutes after the user's legitimate office sign-in. The two events are linked by user, timeframe, and the phishing domain.
+1. **Credential capture confirmed.** Proxy logs show the click and form submission to `mail-evil-example.com/verify`; the identity-provider log shows a successful sign-in from 203.0.113.45 about fifty minutes after the user's legitimate office sign-in. The two events are linked by user, timeframe, and the phishing domain.
 2. **Unauthorised use confirmed.** The 09:05 sign-in came from an unfamiliar IP (impossible travel vs. the office sign-in) and was followed by 14 outbound phishing emails — behaviour the legitimate user does not exhibit.
 3. **Propagation attempted, contained.** The 14 outbound messages reused the same lure. Recipients were notified and the messages purged. No recipient credential compromise was confirmed in the synthetic evidence; recipient follow-up is listed under Open Questions.
 4. **No malware involved.** EDR on WKSTN-014 reported no malware; browser history corroborates the phishing URL. The compromise was credential-only, which is why the identity alert — not an endpoint alert — was the decisive detection.

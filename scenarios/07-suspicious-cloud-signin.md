@@ -19,7 +19,7 @@ Northgate Logistics (~120 staff, fictional). s.patel works in HR and has access 
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence is in `evidence/auth-events.jsonl` (the 12 failed sign-ins, the successful sign-in from 203.0.113.78, and the earlier legitimate office sign-in for s.patel), `evidence/network-connections.csv` (no endpoint connection — the activity is cloud-side, and the file records that explicitly), and `evidence/timeline.csv` (18:40–19:45 UTC rows). No mailbox content is included; only audit-style summaries (mailbox accessed, file list downloaded) are recorded.
+Synthetic evidence is in `evidence/auth-events.jsonl` (the 12 failed sign-ins — the file records representative rows, attempts 1, 6 and 12 — the successful sign-in from 203.0.113.78, and the earlier legitimate office sign-in for s.patel), `evidence/network-connections.csv` (no endpoint connection — the activity is cloud-side, and the file records that explicitly), and `evidence/timeline.csv` (18:40–19:30 UTC rows). No mailbox content is included; only audit-style summaries (mailbox accessed, file list downloaded) are recorded.
 
 ## 5. Relevant Logs
 

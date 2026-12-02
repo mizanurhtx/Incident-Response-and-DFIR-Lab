@@ -7,7 +7,7 @@
 
 ## 1. Background
 
-On the morning of 2026-11-30, the SOC received an alert from the email security gateway and the identity provider. A finance-department user, j.doe (fictional), reported a suspicious email that appeared to come from the company's IT helpdesk asking them to 'verify' their account. The user clicked the link and entered their credentials on a lookalike sign-in page. Within 40 minutes, the account was used to sign in from an unfamiliar IP address and to send outbound mail. This scenario is the lab's entry-level phishing investigation: a single compromised credential, a clear alert trail, and a contained blast radius if handled quickly.
+On the morning of 2026-11-30, the SOC received an alert from the email security gateway and the identity provider. A finance-department user, j.doe (fictional), reported a suspicious email that appeared to come from the company's IT helpdesk asking them to 'verify' their account. The user clicked the link and entered their credentials on a lookalike sign-in page. Within ~50 minutes, the account was used to sign in from an unfamiliar IP address and to send outbound mail. This scenario is the lab's entry-level phishing investigation: a single compromised credential, a clear alert trail, and a contained blast radius if handled quickly.
 
 ## 2. Business Context
 
@@ -18,13 +18,13 @@ The fictional organisation is Northgate Logistics, a ~120-person logistics compa
 Two alerts fired:
 
 1. **Email gateway — 08:12 UTC:** 'Possible phishing — sender domain `mail-evil-example.com` impersonating IT helpdesk; URL reputation: malicious (synthetic verdict).' One message delivered to j.doe's inbox before the rule update.
-2. **Identity provider — 09:05 UTC:** 'Impossible travel / unfamiliar sign-in — user j.doe signed in from 203.0.113.45 (TEST-NET-3, geolocation: outside the user's normal country) 40 minutes after a sign-in from the user's normal office IP. MFA was not challenged because the sign-in presented a valid session token captured by the phishing page.'
+2. **Identity provider — 09:05 UTC:** 'Impossible travel / unfamiliar sign-in — user j.doe signed in from 203.0.113.45 (TEST-NET-3, geolocation: outside the user's normal country) ~50 minutes after a sign-in from the user's normal office IP. MFA was not challenged because the sign-in presented a valid session token captured by the phishing page.'
 
 The SOC triaged both alerts as a single incident at 09:10 UTC.
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence for this scenario is in `evidence/auth-events.jsonl` (logon events for j.doe), `evidence/windows-events.jsonl` (endpoint events on host WKSTN-014), `evidence/network-connections.csv` (connection from WKSTN-014 to 203.0.113.45), and `evidence/timeline.csv` (rows 08:02–10:15 UTC). The phishing email headers are summarised here, not reproduced as a raw .eml file: From `IT Helpdesk <helpdesk@mail-evil-example.com>`, Subject 'Action required: verify your account', link `https://mail-evil-example.com/verify` (fictional). No attachment was present; the credential capture was via the linked page. All values are synthetic.
+Synthetic evidence for this scenario is in `evidence/auth-events.jsonl` (logon events for j.doe), `evidence/windows-events.jsonl` (endpoint events on host WKSTN-014), `evidence/network-connections.csv` (connection from WKSTN-014 to 203.0.113.45), and `evidence/timeline.csv` (rows 08:02–09:45 UTC). The phishing email headers are summarised here, not reproduced as a raw .eml file: From `IT Helpdesk <helpdesk@mail-evil-example.com>`, Subject 'Action required: verify your account', link `https://mail-evil-example.com/verify` (fictional). No attachment was present; the credential capture was via the linked page. All values are synthetic.
 
 ## 5. Relevant Logs
 
@@ -67,8 +67,8 @@ Hash IOCs: none — no attachment or binary was involved in this scenario, so th
 | 08:14 | j.doe clicks link, visits `mail-evil-example.com/verify` |
 | 08:15 | Credentials entered on phishing page (synthetic) |
 | 09:05 | Attacker sign-in as j.doe from 203.0.113.45 |
-| 09:20 | 14 outbound phishing emails sent from j.doe's mailbox |
 | 09:10 | SOC opens incident IR-2026-11-30-001 (alerts correlated) |
+| 09:20 | 14 outbound phishing emails sent from j.doe's mailbox |
 | 09:45 | Account disabled, sessions revoked, password reset forced |
 | 10:15 | Malicious domain blocked at gateway/proxy; outbound phishing mail recalled/purged |
 

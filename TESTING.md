@@ -35,8 +35,12 @@ python3 -c "import csv; rows=list(csv.DictReader(open('evidence/network-connecti
 python3 -c "import csv; rows=list(csv.DictReader(open('evidence/file-metadata.csv'))); print(f'file-metadata.csv: OK ({len(rows)} rows)')"
 python3 -c "import csv; rows=list(csv.DictReader(open('evidence/timeline.csv'))); print(f'timeline.csv: OK ({len(rows)} rows)')"
 
-# IOC + timestamp consistency check (see validation script output in the build report)
-python3 -c "import json,csv; print('consistency check: see build report')"
+# IOC + timestamp consistency check — the timeline builder merges all six
+# evidence files; its final line reports the event total (102) and the
+# Scenario 01 filter reports 13. Both must match the counts in the
+# Timeline builder section below, or the evidence and the docs have drifted.
+python3 tools/timeline_builder.py 2>&1 | tail -1
+python3 tools/timeline_builder.py --scenario 01 2>&1 | tail -1
 ```
 
 ### Results (2026-12-01)

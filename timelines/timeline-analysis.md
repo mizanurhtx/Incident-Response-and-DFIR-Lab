@@ -92,7 +92,7 @@ for row in csv.DictReader(open('evidence/timeline.csv')):
 |---|---|
 | 15:44 | DNS query for `evil-example.com` → 203.0.113.45 |
 | 15:45 | First outbound connection (beaconing begins) |
-| 15:45–16:20 | 48 connections at ~75-second intervals |
+| 15:45–16:20 | 48 connections at ~45-second intervals |
 | 16:20 | SIEM alert fires |
 | 16:35 | Owning process identified on host (synthetic) |
 | 17:00 | Host isolated for investigation (synthetic) |
@@ -137,13 +137,13 @@ The shared synthetic IOCs recur across the day, which is the campaign signal the
 
 | IOC | First seen (UTC) | Scenarios |
 |---|---|---|
-| 203.0.113.45 | 08:14 (Scenario 01 click) | 01, 03, 05, 08 |
+| 203.0.113.45 | 09:05 (Scenario 01 attacker sign-in) | 01, 03, 05, 08 |
 | 203.0.113.78 | 10:40 (Scenario 02 C2) | 02, 04, 07 |
-| evil-example.com | 08:14 | 01, 02, 03, 04, 05, 07, 08 |
+| evil-example.com | 10:32 (Scenario 02 download) | 01, 02, 03, 04, 05, 07, 08 |
 | mail-evil-example.com | 08:02 | 01 |
 
 ## 7. Worked Exercise
 
-1. Load `evidence/timeline.csv` and filter to Scenario 05. What is the interval between the first and second beacon connections? (Answer from the data: 75 seconds.)
+1. Load `evidence/timeline.csv` and filter to Scenario 05. What is the interval between the first and second beacon connections? (Answer from the data: 45 seconds.)
 2. Find the earliest event involving 203.0.113.78 in the master timeline. Which scenario is it, and what does that imply about the campaign order?
 3. Scenario 04's timeline is marked 'simulated' on every row. Why does the method require that marking? (Answer: so a simulated event is never mistaken for a real one in a later investigation or report.)

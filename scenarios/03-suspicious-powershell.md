@@ -15,11 +15,11 @@ Northgate Logistics (~120 staff, fictional). WKSTN-041 belongs to an IT support 
 
 ## 3. Initial Security Alert
 
-**SIEM alert — 13:15 UTC:** 'Suspicious PowerShell — encoded command (`-EncodedCommand`) with `DownloadString` and `IEX`, parent process `WINWORD.EXE`, user m.rahman-lab, host WKSTN-041. Command line (synthetic, truncated): `powershell.exe -EncodedCommand <base64 — synthetic> -ExecutionPolicy Bypass`.' Severity: High. A supporting alert noted an outbound connection attempt from powershell.exe to 203.0.113.45:443 within the same minute. No legitimate change ticket referenced this activity.
+**SIEM alert — 13:15 UTC:** 'Suspicious PowerShell — encoded command (`-EncodedCommand`) with `DownloadString` and `IEX`, parent process `WINWORD.EXE`, user m.rahman-lab, host WKSTN-041. Command line (synthetic, truncated): `powershell.exe -EncodedCommand <base64-synthetic> -ExecutionPolicy Bypass`.' Severity: High. A supporting alert noted an outbound connection attempt from powershell.exe to 203.0.113.45:443 within the same minute. No legitimate change ticket referenced this activity.
 
 ## 4. Synthetic Evidence
 
-Synthetic evidence is in `evidence/windows-events.jsonl` (4688 process creation with the PowerShell command line, Sysmon 1 entries for WKSTN-041, parent WINWORD.EXE), `evidence/network-connections.csv` (powershell.exe → 203.0.113.45:443), and `evidence/timeline.csv` (13:05–13:45 UTC rows). The base64 string in the alert is synthetic and not decodable to a real payload — it is a placeholder-shaped token, and the scenario states this explicitly so no analyst wastes time decoding it or mistakes it for a real payload.
+Synthetic evidence is in `evidence/windows-events.jsonl` (4688 process creation with the PowerShell command line, Sysmon 1 entries for WKSTN-041, parent WINWORD.EXE), `evidence/network-connections.csv` (powershell.exe → 203.0.113.45:443), and `evidence/timeline.csv` (13:05–13:15 UTC rows). The base64 string in the alert is synthetic and not decodable to a real payload — it is a placeholder-shaped token, and the scenario states this explicitly so no analyst wastes time decoding it or mistakes it for a real payload.
 
 ## 5. Relevant Logs
 

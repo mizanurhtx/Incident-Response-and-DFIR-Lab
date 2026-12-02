@@ -52,7 +52,7 @@ Verification / access date for every entry: **2026-12-01**. All URLs were checke
 - **Title:** Microsoft Learn — Windows security auditing, Event Log reference, and Sysinternals Sysmon documentation
 - **Publisher:** Microsoft
 - **URL:** https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/basic-security-audit-events
-- **Section used:** Windows Security event IDs — 4624 (successful logon), 4625 (failed logon), 4672 (special privileges assigned), 4688 (new process created), 4697 (service installed), 4720 (user account created), 7045 (service installed, System log); and Sysmon event IDs 1 (process creation), 3 (network connection), 11 (file creation).
+- **Section used:** Windows Security event IDs — 4624 (successful logon), 4625 (failed logon), 4672 (special privileges assigned), 4688 (new process created), 4698 (scheduled task created), 4720 (user account created), 7045 (service installed, System log); and Sysmon event IDs 1 (process creation), 3 (network connection), 11 (file creation).
 - **Access date:** 2026-12-01
 - **What claim it supports:** The event IDs, field names, and meanings used in `evidence/windows-events.jsonl`, `evidence/auth-events.jsonl`, and every scenario's "relevant logs" section. Event IDs are used with their standard Microsoft meanings; all event contents are synthetic.
 
