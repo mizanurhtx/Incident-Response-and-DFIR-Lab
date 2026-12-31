@@ -17,11 +17,12 @@ Usage:
 """
 import argparse
 import csv
+import html
 import json
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 SCENARIO_RE = re.compile(r"[Ss]cenario\s+(\d{2})")
 
@@ -33,14 +34,17 @@ DNS_FILE = os.path.join(REPO_ROOT, "datasets", "dns-queries.csv")
 def parse_time(value):
     """Parse an ISO-8601 UTC timestamp; return None when it does not parse."""
     try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except (ValueError, AttributeError):
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if stamp.tzinfo is not None:
+            return stamp.astimezone(timezone.utc)
+        return None
+    except (ValueError, AttributeError, OverflowError, TypeError):
         return None
 
 
 def scenario_from_note(note, slug_by_number):
     """Map a note like 'synthetic; Scenario 03 ...' to its scenario slug."""
-    match = SCENARIO_RE.search(note or "")
+    match = SCENARIO_RE.search(str(note or ""))
     if not match:
         return ""
     return slug_by_number.get(match.group(1), match.group(1))
@@ -50,11 +54,12 @@ def read_timeline_csv(path, slug_by_number):
     """timeline.csv is the master timeline; it also defines the slugs."""
     entries = []
     with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f, strict=True)
+        for row in reader:
             stamp = parse_time(row.get("timestamp_utc", ""))
             if stamp is None:
-                continue
-            slug = row.get("scenario", "")
+                raise ValueError(f"{path}:{reader.line_num}: expected timestamp with UTC offset")
+            slug = row.get("scenario") or ""
             if slug:
                 slug_by_number[slug.split("-")[0]] = slug
             entries.append({
@@ -72,14 +77,19 @@ def read_jsonl(path, source, slug_by_number):
     """windows-events.jsonl and auth-events.jsonl."""
     entries = []
     with open(path, encoding="utf-8") as f:
-        for line in f:
+        for line_num, line in enumerate(f, 1):
             line = line.strip()
             if not line:
                 continue
-            event = json.loads(line)
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line_num}: invalid JSON") from exc
+            if not isinstance(event, dict):
+                raise ValueError(f"{path}:{line_num}: expected a JSON object")
             stamp = parse_time(event.get("timestamp", ""))
             if stamp is None:
-                continue
+                raise ValueError(f"{path}:{line_num}: expected timestamp with UTC offset")
             detail = event.get("process") or event.get("file") \
                 or event.get("service_name") or event.get("task_name") \
                 or event.get("resource") or ""
@@ -106,10 +116,11 @@ def read_jsonl(path, source, slug_by_number):
 def read_network_csv(path, slug_by_number):
     entries = []
     with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f, strict=True)
+        for row in reader:
             stamp = parse_time(row.get("timestamp_utc", ""))
             if stamp is None:
-                continue
+                raise ValueError(f"{path}:{reader.line_num}: expected timestamp with UTC offset")
             entries.append({
                 "time": stamp,
                 "source": "network-connections.csv",
@@ -128,10 +139,11 @@ def read_network_csv(path, slug_by_number):
 def read_file_metadata_csv(path, slug_by_number):
     entries = []
     with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f, strict=True)
+        for row in reader:
             stamp = parse_time(row.get("created_utc", ""))
             if stamp is None:
-                continue
+                raise ValueError(f"{path}:{reader.line_num}: expected timestamp with UTC offset")
             entries.append({
                 "time": stamp,
                 "source": "file-metadata.csv",
@@ -147,13 +159,14 @@ def read_file_metadata_csv(path, slug_by_number):
 def read_dns_csv(path, slug_by_number):
     entries = []
     with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
+        reader = csv.DictReader(f, strict=True)
+        for row in reader:
             stamp = parse_time(row.get("timestamp_utc", ""))
             if stamp is None:
-                continue
+                raise ValueError(f"{path}:{reader.line_num}: expected timestamp with UTC offset")
             entries.append({
                 "time": stamp,
-                "source": "dns-queries.csv",
+                "source": os.path.basename(path),
                 "host": row.get("host", ""),
                 "user": row.get("user", ""),
                 "event": (
@@ -165,8 +178,15 @@ def read_dns_csv(path, slug_by_number):
     return entries
 
 
-def load_all(evidence_dir=EVIDENCE_DIR, dns_file=DNS_FILE):
+_AUTO = object()
+
+
+def load_all(evidence_dir=EVIDENCE_DIR, dns_file=_AUTO):
     """Load every evidence file and return entries sorted by time."""
+    if dns_file is _AUTO:
+        dns_file = DNS_FILE if os.path.abspath(evidence_dir) == EVIDENCE_DIR else None
+    if dns_file and not os.path.isfile(dns_file):
+        raise ValueError(f"DNS file not found: {dns_file}")
     slug_by_number = {}
     entries = []
     master = os.path.join(evidence_dir, "timeline.csv")
@@ -199,11 +219,16 @@ def filter_scenario(entries, scenario):
 def render_text(entries):
     lines = []
     for e in entries:
-        stamp = e["time"].strftime("%Y-%m-%dT%H:%M:%SZ")
+        stamp = e["time"].isoformat().replace("+00:00", "Z")
         lines.append(
             f"{stamp} | {e['host']} | {e['user']} | [{e['source']}] {e['event']}"
         )
     return "\n".join(lines)
+
+
+def table_cell(value):
+    text = " ".join(str(value or "").splitlines())
+    return html.escape(text, quote=False).replace("\\", "\\\\").replace("|", "\\|")
 
 
 def render_markdown(entries):
@@ -212,12 +237,9 @@ def render_markdown(entries):
         "|---|---|---|---|---|---|",
     ]
     for e in entries:
-        stamp = e["time"].strftime("%Y-%m-%dT%H:%M:%SZ")
-        event = e["event"].replace("|", "\\|")
-        lines.append(
-            f"| {stamp} | {e['host']} | {e['user']} | {e['source']} "
-            f"| {event} | {e['scenario']} |"
-        )
+        stamp = e["time"].isoformat().replace("+00:00", "Z")
+        cells = (stamp, e["host"], e["user"], e["source"], e["event"], e["scenario"])
+        lines.append("| " + " | ".join(map(table_cell, cells)) + " |")
     return "\n".join(lines)
 
 
@@ -238,9 +260,13 @@ def main(argv=None):
         "--markdown", action="store_true",
         help="print a Markdown table instead of plain text",
     )
+    parser.add_argument("--dns-file", default=_AUTO, help="include a specific DNS CSV")
     args = parser.parse_args(argv)
-    dns_file = DNS_FILE if args.evidence_dir == EVIDENCE_DIR else None
-    entries = load_all(args.evidence_dir, dns_file)
+    try:
+        entries = load_all(args.evidence_dir, args.dns_file)
+    except (ValueError, OSError, csv.Error) as exc:
+        print(f"evidence error: {exc}", file=sys.stderr)
+        return 2
     entries = filter_scenario(entries, args.scenario)
     if not entries:
         print("no events found", file=sys.stderr)

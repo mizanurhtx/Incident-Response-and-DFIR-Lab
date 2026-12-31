@@ -83,3 +83,31 @@ def test_real_evidence_scenario_filter():
     assert len(scenario_01) == 13  # 6 timeline + 2 windows + 3 auth + 1 network + 1 dns
     assert all(e["scenario"] == "01-phishing-credential-compromise"
                for e in scenario_01)
+
+
+def test_utc_offsets_subseconds_and_isolated_evidence(tmp_path):
+    (tmp_path / "auth-events.jsonl").write_text(
+        '{"timestamp":"2026-12-01T01:12:00.250+02:00","host":"a|b","event":"<e>"}\n'
+        '{"timestamp":"2026-11-30T23:30:00Z","event":"done"}\n'
+    )
+    events = timeline_builder.load_all(tmp_path)
+    assert len(events) == 2
+    assert timeline_builder.render_text(events).startswith("2026-11-30T23:12:00.250000Z")
+    markdown = timeline_builder.render_markdown(events)
+    assert "a\\|b" in markdown and "&lt;e&gt;" in markdown
+
+
+def test_invalid_records_fail_before_any_output(tmp_path, capsys):
+    for bad in ('{"timestamp":"2026-01-01T00:00:00"}', '[]', '{'):
+        (tmp_path / "auth-events.jsonl").write_text('{"timestamp":"2026-01-01T01:00:00Z"}\n' + bad)
+        assert timeline_builder.main([str(tmp_path)]) == 2
+        captured = capsys.readouterr()
+        assert "auth-events.jsonl:2:" in captured.err
+        assert not captured.out
+
+
+def test_csv_missing_timestamp_and_missing_dns_fail(tmp_path, capsys):
+    assert timeline_builder.main([str(tmp_path), "--dns-file", str(tmp_path / "missing")]) == 2
+    (tmp_path / "timeline.csv").write_text("timestamp_utc,host\nbad,host1\n")
+    assert timeline_builder.main([str(tmp_path)]) == 2
+    assert "timeline.csv:2:" in capsys.readouterr().err
